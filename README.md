@@ -33,7 +33,11 @@ Grand total,105
 Run the Go compilation and package tests with:
 
 ```sh
-go test main.go
+go test main.go main_test.go
 ```
 
-The executable cases in `tests.json` include aggregation, a single project, and invalid input.
+The executable cases in `tests.json` include aggregation, ties, empty input, line numbers, integer overflow and malformed rows.
+
+## Development
+
+Built with AI assistance in DevGuild. The test suite runs in an isolated container.

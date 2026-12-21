@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"fmt"
+	"io"
 	"os"
 	"sort"
 	"strconv"
@@ -17,6 +18,7 @@ type projectTotal struct {
 func readTotals(scanner *bufio.Scanner) (map[string]int, error) {
 	totals := make(map[string]int)
 	lineNumber := 0
+	remaining := int(^uint(0) >> 1)
 	for scanner.Scan() {
 		lineNumber++
 		line := scanner.Text()
@@ -43,6 +45,10 @@ func readTotals(scanner *bufio.Scanner) (map[string]int, error) {
 			return nil, fmt.Errorf("line %d: minutes must be greater than zero", lineNumber)
 		}
 
+		if minutes > remaining {
+			return nil, fmt.Errorf("line %d: total minutes exceed the integer limit", lineNumber)
+		}
+		remaining -= minutes
 		totals[project] += minutes
 	}
 	if err := scanner.Err(); err != nil {
@@ -51,15 +57,14 @@ func readTotals(scanner *bufio.Scanner) (map[string]int, error) {
 	return totals, nil
 }
 
-func main() {
-	scanner := bufio.NewScanner(os.Stdin)
+func report(input io.Reader, output io.Writer) error {
+	scanner := bufio.NewScanner(input)
 	totals, err := readTotals(scanner)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+		return err
 	}
 	if len(totals) == 0 {
-		return
+		return nil
 	}
 
 	projects := make([]projectTotal, 0, len(totals))
@@ -76,7 +81,15 @@ func main() {
 	})
 
 	for _, project := range projects {
-		fmt.Printf("%s,%d\n", project.name, project.minutes)
+		fmt.Fprintf(output, "%s,%d\n", project.name, project.minutes)
 	}
-	fmt.Printf("Grand total,%d\n", grandTotal)
+	fmt.Fprintf(output, "Grand total,%d\n", grandTotal)
+
+	return nil
+}
+func main() {
+	if err := report(os.Stdin, os.Stdout); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
 }
