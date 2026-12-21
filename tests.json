@@ -1,0 +1,17 @@
+[
+  {
+    "stdin": "Design,30\nDevelopment,60\nDesign,15\n",
+    "stdout": "Development,60\nDesign,45\nGrand total,105\n",
+    "exit": 0
+  },
+  {
+    "stdin": "Consulting,90\n",
+    "stdout": "Consulting,90\nGrand total,90\n",
+    "exit": 0
+  },
+  {
+    "stdin": "Design,0\n",
+    "stdout": "",
+    "exit": 1
+  }
+]
